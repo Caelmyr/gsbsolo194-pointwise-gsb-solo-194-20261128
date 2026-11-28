@@ -17,6 +17,8 @@ const labels = {
   footprint_px:"Search footprint (px)", minimum_pixels:"Minimum pixels", reference_area_mm2:"Known area (mm²)",
   magenta_floor:"Copper tone colour cue", cyan_floor:"Cyan contrast", threshold_margin:"Cue ambiguity",
   minimum_clearance_mm:"Minimum image margin (mm)", maximum_blue_trace_cue:"Maximum blue trace cue",
+  origin_x:"First cell centre column (px)", origin_y:"First cell centre row (px)",
+  cell_px:"Grid cell spacing (px)", dark_floor:"Original dark/light threshold",
 };
 const palettes = {
   relief:"linear-gradient(90deg,#1a2632,#315856,#769071,#d2bd83,#fcf0ca)",
@@ -290,6 +292,8 @@ function updateFields() {
     "relief-row":"Mark both ends of a native relief row.",
     "paper-ledger":"Mark two corners of the original coating patch.",
     "paper-repeat":"Choose a saved paper patch or mark another area.",
+    "sample-ledger":"Give the first grid centre and spacing; dark centres are read at the original threshold.",
+    "sample-repeat":"Choose the saved sample card and mark the return frame containing the pieces.",
   }[operation()] || instructions[tool.drawing];
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
   element("advanced").value = "";
@@ -304,6 +308,8 @@ function updateFields() {
     "relief-row":{points:[[116,161],[355,161]],row:161},
     "paper-ledger":{points:[[286,67],[398,97]]},
     "paper-repeat":{points:[[286,67],[398,97]]},
+    "sample-ledger":{origin_x:7,origin_y:7,cell_px:14,dark_floor:0.23},
+    "sample-repeat":{},
   };
   element("advanced").placeholder = JSON.stringify(examples[operation()] || {});
   configureControlPatches(state.current?.measurement.synthetic && examples[operation()]);
@@ -355,6 +361,8 @@ const savedInput = {
     readout:guide => guide.worksheet_label + " · " + guide.recorded_head},
   "paper-repeat": {source:"paper-ledger", parameter:"paper_finding", label:"Saved relief stock",
     readout:guide => guide.bounds_xyxy.join(", ")},
+  "sample-repeat": {source:"sample-ledger", parameter:"paper_finding", label:"Saved sample card",
+    readout:guide => (guide.selected_codes || []).join(" ")},
 };
 
 function updateSavedOriginalField() {
