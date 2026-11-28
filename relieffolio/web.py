@@ -68,6 +68,7 @@ def create_app(data_root=None):
     app.config["MAX_FORM_MEMORY_SIZE"] = 600 * 1024
     app.config["MAX_FORM_PARTS"] = 30
     store = WorkspaceStore(data_root or os.getenv("RELIEFFOLIO_DATA", "data"))
+    app.evidence_store = store
 
     @app.after_request
     def shape_response(response):

@@ -13,12 +13,19 @@ STATES = ("verified", "retake", "note")
 
 def eligibility(result, arrays):
     decision = result.report.get("decision")
-    if isinstance(decision, dict) and decision.get("usable") is False:
-        return {
-            "eligible": False,
-            "evidence_revision": result.fingerprint,
-            "reason": decision.get("reason") or "The operation did not meet its measurement requirements.",
-        }
+    if isinstance(decision, dict):
+        if decision.get("usable") is False:
+            return {
+                "eligible": False,
+                "evidence_revision": result.fingerprint,
+                "reason": decision.get("reason") or "The operation did not meet its measurement requirements.",
+            }
+        if decision.get("status") == "pending":
+            return {
+                "eligible": False,
+                "evidence_revision": result.fingerprint,
+                "reason": decision.get("reason") or "The finding is still pending confirming evidence.",
+            }
     plane = arrays["main"]
     support = arrays["support"].astype(bool)
     usable = int(np.count_nonzero(support & np.isfinite(plane)))

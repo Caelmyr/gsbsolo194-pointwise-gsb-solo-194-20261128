@@ -17,6 +17,7 @@ const labels = {
   footprint_px:"Search footprint (px)", minimum_pixels:"Minimum pixels", reference_area_mm2:"Known area (mm²)",
   magenta_floor:"Copper tone colour cue", cyan_floor:"Cyan contrast", threshold_margin:"Cue ambiguity",
   minimum_clearance_mm:"Minimum image margin (mm)", maximum_blue_trace_cue:"Maximum blue trace cue",
+  recorded_head:"Contact head for the trial", worksheet_label:"Receipt note",
 };
 const palettes = {
   relief:"linear-gradient(90deg,#1a2632,#315856,#769071,#d2bd83,#fcf0ca)",
@@ -262,7 +263,7 @@ async function listSpots() {
 }
 function configureField(key, initial) {
   const label = make("label", itemLabel(key), "field");
-  const options = {descriptor:["blue_trace","copper_tone","shade"], model:["translation","rigid","affine"], palette:Object.keys(palettes)};
+  const options = {descriptor:["blue_trace","copper_tone","shade"], model:["translation","rigid","affine"], palette:Object.keys(palettes), recorded_head:["wide","narrow"]};
   const entry = options[key] ? make("select") : make("input");
   if (options[key]) entry.append(...options[key].map(value => option(value,value)));
   if (typeof initial === "number") {
@@ -285,8 +286,8 @@ function updateFields() {
     none:"Click a pixel for a RGB reading.",
   };
   element("drawing-instructions").textContent = {
-    "relief-ledger":"Mark the depth meter rows and the native tick area.",
-    "wear-receipt":"Open the independent wear receipt and select its saved relief register.",
+    "relief-ledger":"Choose the one contact head for the trial and mark the depth meter rows and native tick area.",
+    "wear-receipt":"Open the independent wear receipt, select its saved relief register, then check the actual attachment mark.",
     "relief-row":"Mark both ends of a native relief row.",
     "paper-ledger":"Mark two corners of the original coating patch.",
     "paper-repeat":"Choose a saved paper patch or mark another area.",
@@ -352,7 +353,7 @@ function configureControlPatches(example) {
 
 const savedInput = {
   "wear-receipt": {source:"relief-ledger", parameter:"relief_finding", label:"Saved relief register",
-    readout:guide => guide.worksheet_label + " · " + guide.recorded_head},
+    readout:guide => guide.worksheet_label + " · " + guide.recorded_head + " head"},
   "paper-repeat": {source:"paper-ledger", parameter:"paper_finding", label:"Saved relief stock",
     readout:guide => guide.bounds_xyxy.join(", ")},
 };
