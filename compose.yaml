@@ -1,0 +1,15 @@
+name: relieffolio-197
+services:
+  workbench:
+    build: .
+    image: relieffolio-inspection:197
+    init: true
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${RELIEFFOLIO_PORT:-8283}:8080"
+    environment:
+      RELIEFFOLIO_DATA: /data
+    volumes:
+      - survey-evidence:/data
+volumes:
+  survey-evidence:
