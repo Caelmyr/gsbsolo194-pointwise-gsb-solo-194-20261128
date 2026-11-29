@@ -10,7 +10,7 @@ from flask import Flask, g, jsonify, make_response, request, send_file
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from .archive import create_exchange, public_check, verify_exchange
-from .demo import TRAINING_LABEL, TRAINING_SOURCE, survey_frames
+from .demo import TRAINING_LABEL, TRAINING_SOURCE, RIG_LABEL, RIG_SOURCE, rig_frames, survey_frames
 from .export import capture_uploads, encoded_csv, fields_for, graphic, grid_csv
 from .frame import Scene, from_upload
 from .fieldreport import field_sheets
@@ -122,6 +122,15 @@ def create_app(data_root=None):
     @app.post("/api/workspaces/demo")
     def demo():
         workspace = store.create_demo(TRAINING_SOURCE, TRAINING_LABEL, "Procedural aperture portraits and actual balance-proof witness photographs", survey_frames())
+        return jsonify(workspace)
+
+    @app.post("/api/workspaces/replica-demo")
+    def replica_demo():
+        workspace = store.create_demo(
+            RIG_SOURCE, RIG_LABEL,
+            "Procedural six-plate ring spring rig, whole-millimetre start limits and quantised needle witnesses",
+            rig_frames(),
+        )
         return jsonify(workspace)
 
     @app.get("/api/workspaces/<workspace_id>")

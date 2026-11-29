@@ -622,6 +622,13 @@ click("open-demo",async () => {
   await loadSurvey(survey.id);
   notice("Demo strip ready.");
 });
+click("open-replica-demo",async () => {
+  notice("Opening the animated replica rig…");
+  const survey = await fetchJSON("/api/workspaces/replica-demo",json({}));
+  await listSurveys();
+  await loadSurvey(survey.id);
+  notice("Replica rig ready.");
+});
 click("new-survey",() => element("survey-dialog").showModal());
 click("upload-capture",() => element("upload-dialog").showModal());
 click("save-spot",() => element("spot-dialog").showModal());

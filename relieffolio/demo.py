@@ -11,6 +11,28 @@ WIDTH, HEIGHT = 466, 288
 TRAINING_SOURCE = "relieffolio-contact-h14-v1"
 TRAINING_LABEL = "H-14 · Relief depth and wear receipts"
 
+RIG_WIDTH, RIG_HEIGHT = 320, 168
+RIG_SOURCE = "relieffolio-animated-replica-v1"
+RIG_LABEL = "H-14 · Animated relief replica station"
+RIG_FIRST_X = 25
+RIG_STRIDE = 40
+RIG_CENTRE_ROWS = {"mass": 11, "centring": 24, "coupling": 37}
+RIG_COPPER_ROW = 59
+RIG_FINGER_ROW = 73
+RIG_NEEDLE_ROWS = (99, 125)
+RIG_MASS = (1, 2, 1, 1, 1, 1)
+RIG_CENTRING = (4, 5, 1, 5, 5, 2)
+RIG_COUPLING = (1, 2, 2, 2, 2, 2)
+RIG_BOUNDS = (-3, 3)
+RIG_FINGERS = {"red": (1, 1), "blue": (4, 1)}
+RIG_SHOWCASE_START = (1, 1, -1, 1, 1, -1)
+RIG_BACKGROUND = (214, 210, 200)
+RIG_DARK = (18, 20, 18)
+RIG_COPPER = (184, 115, 51)
+RIG_RED = (208, 52, 47)
+RIG_BLUE = (54, 96, 178)
+RIG_NEEDLE = (90, 60, 120)
+
 
 def gauge_photo(index):
     y,x=np.indices((HEIGHT,WIDTH))
@@ -58,4 +80,100 @@ def survey_frames():
             "notes":"Procedural native depth marks and separate original detector support.",
         },synthetic=True)
         frames.append(Frame(gauge_photo(index),native,scene))
+    return frames
+
+
+def _rig_centres():
+    return [RIG_FIRST_X + RIG_STRIDE * i for i in range(6)]
+
+
+def _rig_needle_tip_px(displacement_mm):
+    # Two pixels encode a quarter millimetre; half cells round toward positive.
+    quarters = int(np.floor(displacement_mm * 4.0 + 0.5))
+    return quarters * 2
+
+
+def rig_photo():
+    y, x = np.indices((RIG_HEIGHT, RIG_WIDTH))
+    chart = np.full((RIG_HEIGHT, RIG_WIDTH, 3), RIG_BACKGROUND, dtype=float)
+    grain = 1.7 * np.sin(x / 11.0) + 2.2 * np.cos((x + y) / 19.0)
+    chart += grain[..., None]
+    centres = _rig_centres()
+
+    # Solid black tick counts: mass, centring spring, coupling spring.
+    tick_values = (RIG_MASS, RIG_CENTRING, RIG_COUPLING)
+    for values, row in zip(tick_values, RIG_CENTRE_ROWS.values(), strict=True):
+        for centre, count in zip(centres, values, strict=True):
+            for tick in range(count):
+                chart[row, centre + 2 * tick] = RIG_DARK
+
+    # Coloured fingers record the red and blue original relief heights.
+    for name, (column, mm) in RIG_FINGERS.items():
+        centre = centres[column]
+        tip = RIG_FINGER_ROW - 4 * mm
+        colour = RIG_RED if name == "red" else RIG_BLUE
+        top = min(RIG_FINGER_ROW, tip)
+        bottom = max(RIG_FINGER_ROW, tip)
+        for py in range(top, bottom + 1):
+            chart[py, centre] = colour
+
+    # Two copper dots per column bound the whole-millimetre start range.
+    # Drawn after the fingers so a crossing finger stem cannot hide a dot.
+    low, high = RIG_BOUNDS
+    for centre in centres:
+        for value in (low, high):
+            py = RIG_COPPER_ROW - 4 * value
+            chart[py, centre] = RIG_COPPER
+
+    image = Image.fromarray(np.rint(chart.clip(0, 255)).astype(np.uint8))
+    pen = ImageDraw.Draw(image)
+    pen.text((18, 4), "H-14 / RELIEF REPLICA RIG", fill=(58, 62, 54))
+    return np.asarray(image)
+
+
+def rig_needle_photo():
+    from .kinematics import displacement_at, stiffness_matrix
+
+    base = rig_photo().astype(float)
+    mass = np.array(RIG_MASS, dtype=float)
+    stiffness = stiffness_matrix(np.array(RIG_CENTRING, dtype=float), np.array(RIG_COUPLING, dtype=float))
+    start = np.array(RIG_SHOWCASE_START, dtype=float)
+    samples = displacement_at(mass, stiffness, start, (0.35, 0.80))
+    centres = _rig_centres()
+    for row, sample in zip(RIG_NEEDLE_ROWS, samples, strict=True):
+        for centre, displacement in zip(centres, sample, strict=True):
+            tip_offset = _rig_needle_tip_px(float(displacement))
+            tip = row - tip_offset
+            top = min(row, tip)
+            bottom = max(row, tip)
+            for py in range(top, bottom + 1):
+                base[py, centre] = RIG_NEEDLE
+    image = Image.fromarray(np.rint(base.clip(0, 255)).astype(np.uint8))
+    pen = ImageDraw.Draw(image)
+    pen.text((150, 156), "SHOWCASE NEEDLES 0.35s / 0.80s", fill=(58, 62, 54))
+    return np.asarray(image)
+
+
+def rig_frames():
+    when = datetime(2026, 11, 29, 9, 0, tzinfo=timezone.utc)
+    labels = (
+        "H-14 · Animated replica original rig",
+        "H-14 · Animated replica showcase needles",
+    )
+    photos = (rig_photo(), rig_needle_photo())
+    frames = []
+    for index, (name, photo) in enumerate(zip(labels, photos, strict=True)):
+        native = np.ones(photo.shape[:2], dtype=bool)
+        scene = Scene.read({
+            "name": name,
+            "captured_at": (when + timedelta(minutes=index * 7)).isoformat(),
+            "orientation": "upright",
+            "light_mode": "reflected",
+            "instrument": "H-14 calibrated animated relief rig",
+            "specimen_kind": "relief-stock",
+            "specimen_part": "relief-field",
+            "mm_per_pixel": .25,
+            "notes": "Procedural ring spring rig with integer millimetre start limits and quantised needle witnesses.",
+        }, synthetic=True)
+        frames.append(Frame(photo, native, scene))
     return frames

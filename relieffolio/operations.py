@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import colour, colour_change, cover, contours, inlets, lineaments, profile_receipt, relief_stock, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects
+from . import colour, colour_change, cover, contours, inlets, kinematics, lineaments, profile_receipt, relief_stock, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects
 from .store import hash_data, json_text
 from .values import InputError, mapping, record_id, sequence
 
@@ -41,6 +41,10 @@ TOOLS = OrderedDict([
                                {"dark_floor":.23,"minimum_pixels":6}, "selection", "linear light")),
     ("paper-ledger", Operation("Relief stock ledger", "Relief stock", 1, 1, "line", relief_stock.paper_ledger,
                                 {"paper_light_floor":.48}, "selection", "linear light")),
+    ("replica-start-order", Operation("Animated relief replica start order", "Relief stock", 1, 1, "none", kinematics.replica_start_order,
+                                      {}, "selection", "millimetres")),
+    ("replica-run-check", Operation("Animated relief replica run verification", "Relief stock", 1, 1, "none", kinematics.verify_replica_run,
+                                    {}, "selection", "millimetres")),
     ("paper-repeat", Operation("Relief stock repeat", "Relief stock", 1, 1, "line", relief_stock.paper_repeat,
                                 {"paper_light_floor":.48}, "selection", "linear light")),
     ("paper-bands", Operation("Native relief stock bands", "Relief stock", 1, 1, "line", relief_stock.paper_bands,
