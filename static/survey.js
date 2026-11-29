@@ -290,6 +290,8 @@ function updateFields() {
     "relief-row":"Mark both ends of a native relief row.",
     "paper-ledger":"Mark two corners of the original coating patch.",
     "paper-repeat":"Choose a saved paper patch or mark another area.",
+    "spot-plate":"Choose the saved Native relief stock marks report; the plate is chosen automatically.",
+    "plate-return":"Choose the saved Registration spot plate and photograph the return on the same pixel grid.",
   }[operation()] || instructions[tool.drawing];
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
   element("advanced").value = "";
@@ -355,6 +357,11 @@ const savedInput = {
     readout:guide => guide.worksheet_label + " · " + guide.recorded_head},
   "paper-repeat": {source:"paper-ledger", parameter:"paper_finding", label:"Saved relief stock",
     readout:guide => guide.bounds_xyxy.join(", ")},
+  "spot-plate": {source:"paper-spots", parameter:"source_finding", label:"Native stock marks report", byId:true,
+    readout:guide => "dark floor " + guide.dark_floor + " · min " + guide.minimum_pixels + " px"},
+  "plate-return": {source:"spot-plate", parameter:"plate_finding", label:"Registration spot plate", byId:true,
+    readout:guide => guide.selected_sites.length + " marks · footprint " + guide.footprint_pixels +
+      " px · margin " + guide.registration_margin},
 };
 
 function updateSavedOriginalField() {
@@ -366,27 +373,10 @@ function updateSavedOriginalField() {
   const select = element("saved-original");
   const previous = select.value;
   const available = state.results.filter(item => item.operation === config.source && item.report.guidance);
-  select.replaceChildren(option("", config.pairOriginal ? "Choose a saved ledger" : "Use the current outline"), ...available.map(item =>
+  select.replaceChildren(option("", "Choose a saved finding"), ...available.map(item =>
     option(item.id, item.report.captures[0].name + " · " + config.readout(item.report.guidance))
   ));
   if (available.some(item => item.id === previous)) select.value = previous;
-}
-
-function useSavedOriginal(params) {
-  const config = savedInput[operation()];
-  const id = element("saved-original").value;
-  if (!config || !id) return;
-  const item = state.results.find(result => result.id === id && result.operation === config.source);
-  const source = state.captures.find(capture => capture.id === item?.captures[0]);
-  const guide = item?.report.guidance;
-  const current = state.current;
-  if (!source || !guide || guide.grid[0] !== current.height || guide.grid[1] !== current.width
-      || Math.abs(source.measurement.mm_per_pixel/current.measurement.mm_per_pixel-1) > .005
-      || source.measurement.orientation !== current.measurement.orientation) {
-    throw new Error("Choose a repeat on the same detector grid, pixel spacing and orientation.");
-  }
-  params[config.parameter] = guide;
-  return source.id;
 }
 
 function inputForMeasurement(save) {
@@ -416,10 +406,27 @@ function inputForMeasurement(save) {
     else if (tool.drawing !== "none") params.points = state.points;
   }
   if (savedInput[operation()]) {
-    const original = useSavedOriginal(params);
-    if (savedInput[operation()].pairOriginal) {
-      if (!original) throw new Error("Choose a saved result with its original input.");
-      captures.push(original);
+    const config = savedInput[operation()];
+    const findingId = element("saved-original").value;
+    if (!findingId) throw new Error("Choose the saved " + config.label.toLowerCase() + ".");
+    const item = state.results.find(result => result.id === findingId && result.operation === config.source);
+    const source = state.captures.find(capture => capture.id === item?.captures[0]);
+    const guide = item?.report.guidance;
+    const current = state.current;
+    if (!source || !guide || guide.grid[0] !== current.height || guide.grid[1] !== current.width
+        || Math.abs(source.measurement.mm_per_pixel/current.measurement.mm_per_pixel-1) > .005
+        || source.measurement.orientation !== current.measurement.orientation) {
+      throw new Error("Choose a repeat on the same detector grid, pixel spacing and orientation.");
+    }
+    if (config.byId) {
+      params[config.parameter] = findingId;
+    } else {
+      params[config.parameter] = guide;
+      const original = source.id;
+      if (config.pairOriginal) {
+        if (!original) throw new Error("Choose a saved result with its original input.");
+        captures.push(original);
+      }
     }
   }
   if (captures.length < tool.minimum) throw new Error("Select at least " + tool.minimum + " captures.");

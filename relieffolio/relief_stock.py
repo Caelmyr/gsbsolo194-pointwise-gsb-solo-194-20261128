@@ -85,6 +85,7 @@ def paper_spots(frame,options):
     return {"title":"Native relief stock marks","annotation":outline.tolist(),"components":items,
         "statistics":{"observed_pixels":int(actual.sum()),"dark_paper_sites":int(marked.sum()),
                       "observed_groups":n,"listed_groups":len(items)},
+        "guidance":{"dark_floor":cutoff,"minimum_pixels":threshold,"outline":outline.tolist()},
         "legend":"Measures original dark markings separately from unavailable photo evidence."}, {
         "main":np.where(actual,lux,np.nan),"support":actual,
         "selection":np.isin(groups,[item["patch"] for item in items]),"uncertain":scope&~valid}

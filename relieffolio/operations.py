@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import colour, colour_change, cover, contours, inlets, lineaments, profile_receipt, relief_stock, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects
+from . import colour, colour_change, cover, contours, inlets, lineaments, plate_register, profile_receipt, relief_stock, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects
 from .store import hash_data, json_text
 from .values import InputError, mapping, record_id, sequence
 
@@ -39,6 +39,10 @@ TOOLS = OrderedDict([
                               {}, "selection", "detector code")),
     ("paper-spots", Operation("Native relief stock marks", "Relief stock", 1, 1, "polygon", relief_stock.paper_spots,
                                {"dark_floor":.23,"minimum_pixels":6}, "selection", "linear light")),
+    ("spot-plate", Operation("Registration spot plate", "Relief stock", 1, 1, "none", plate_register.plate_sheet_report,
+                              {}, "selection", "plate marks")),
+    ("plate-return", Operation("Return plate registration", "Relief stock", 1, 1, "none", plate_register.verify_return,
+                                {}, "selection", "plate marks")),
     ("paper-ledger", Operation("Relief stock ledger", "Relief stock", 1, 1, "line", relief_stock.paper_ledger,
                                 {"paper_light_floor":.48}, "selection", "linear light")),
     ("paper-repeat", Operation("Relief stock repeat", "Relief stock", 1, 1, "line", relief_stock.paper_repeat,
@@ -142,6 +146,17 @@ def known_operation(name):
     return TOOLS[name]
 
 
+def _saved_report(store, workspace_id, finding_id, expected_operation):
+    if not finding_id:
+        raise InputError("Choose the saved finding this operation must replay.")
+    result = store.find_result(record_id(finding_id, "saved finding"))
+    if result.workspace_id != workspace_id:
+        raise InputError("The saved finding belongs to another survey.")
+    if result.operation != expected_operation:
+        raise InputError(f"Choose a saved {TOOLS[expected_operation].title} finding.")
+    return result
+
+
 def compute(store, workspace_id, operation, capture_ids, parameters):
     tool = known_operation(operation)
     frame_ids = [
@@ -154,7 +169,15 @@ def compute(store, workspace_id, operation, capture_ids, parameters):
     frames = [store.load_frame(handle) for handle in handles]
     options = dict(tool.defaults)
     options.update(mapping(parameters, "Measurement parameters"))
-    if tool.maximum > 2:
+    if operation == "spot-plate":
+        source = _saved_report(store, workspace_id, options.get("source_finding"), "paper-spots")
+        if source.captures[0] != handles[0].id:
+            raise InputError("Open the same original capture as the saved Native relief stock marks report.")
+        report, arrays = tool.handler(frames[0], source.report)
+    elif operation == "plate-return":
+        plate = _saved_report(store, workspace_id, options.get("plate_finding"), "spot-plate")
+        report, arrays = tool.handler(frames[0], plate.report["guidance"])
+    elif tool.maximum > 2:
         report, arrays = tool.handler(frames, options)
     else:
         report, arrays = tool.handler(*frames, options)
