@@ -124,3 +124,10 @@ dialog label{display:block;margin:9px 0}
 #control-patches{margin:9px 0;display:grid;gap:7px}
 .control-patch-fields{display:grid;gap:5px;grid-template-columns:1fr;min-width:0}
 .control-patch-fields > :is(button,select,input){width:100%}
+
+.tactile-ok{padding:8px 10px;border-radius:4px;background:#e3f2e0;border:1px solid #7fae77;color:#27501f}
+.tactile-bad{padding:8px 10px;border-radius:4px;background:#fbe3df;border:1px solid #cf8a7d;color:#7a2f22}
+ul.tactile-bad{list-style:disc inside;padding:6px 10px}
+#saved-data h4{margin:14px 0 6px;color:var(--ink)}
+#saved-data table{border-collapse:collapse;width:100%;font-size:11px;margin:6px 0}
+#saved-data th,#saved-data td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}

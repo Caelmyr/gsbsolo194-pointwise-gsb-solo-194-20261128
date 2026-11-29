@@ -242,6 +242,29 @@ def create_app(data_root=None):
         arrays = store.load_result_arrays(result)
         return jsonify(layers=[key for key in arrays if key in LAYERS and arrays[key].dtype.kind == "b"])
 
+    @app.get("/api/results/<result_id>/tactile-board.png")
+    def tactile_board(result_id):
+        from .tactile import rendered_board_png
+        result = store.find_result(result_id)
+        if result.operation not in ("tactile-ledger", "tactile-repeat"):
+            raise InputError("This finding is not a tactile placement sheet.")
+        board = result.report.get("board")
+        if not board:
+            raise MissingRecord("The saved tactile finding carries no board grid.")
+        if result.operation == "tactile-ledger":
+            labels = result.report["recommended"]["labels"]
+        else:
+            labels = [
+                {"contact": item["contact"], "label_cells": item.get("label_cells", []),
+                 "straightedge_cells": item.get("straightedge_cells", [])}
+                for item in result.report.get("field_placement", [])
+            ]
+        scale = integer(request.args.get("cell_pixels", 48), "Board cell render size", 8, 160)
+        response = make_response(rendered_board_png(board, labels, cell_pixels=scale))
+        response.mimetype = "image/png"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.post("/api/results/<result_id>/reproduce")
     def evidence_reproduce(result_id):
         return jsonify(reproduce(store, store.find_result(result_id)))

@@ -11,7 +11,9 @@ const labels = {
   overlap_difference:"Overlap light difference", dark_limit:"Maximum groove light",
   mass_code_zero:"Mass indicator zero", mass_code_step:"Mass code per gram", clip_mass:"Clip weight in grams", green_gap:"Live mark channel margin", plate_light_floor:"Plate light floor", plate_change_limit:"Plate light change", dark_floor:"Dark plate mark limit", band_px:"Plate band depth",
   gap_ceiling:"Dark gap light threshold",
-  cell_px:"Section cell size (px)", rim_px:"Optical border width (px)", minimum_light:"Minimum original light",
+  cell_px:"Board cell size (original px)", max_lead_cells:"Maximum per-line lead (cell steps)",
+  cell_uniformity:"Cell colour uniformity tolerance", search_budget:"Placement search beam width",
+  rim_px:"Optical border width (px)", minimum_light:"Minimum original light",
   descriptor:"Image cue", radius:"Sampling radius (px)", gain_limit:"Maximum channel gain",
   max_conflict:"Maximum luminance difference", delta_light:"Luminance change limit",
   footprint_px:"Search footprint (px)", minimum_pixels:"Minimum pixels", reference_area_mm2:"Known area (mm²)",
@@ -290,6 +292,8 @@ function updateFields() {
     "relief-row":"Mark both ends of a native relief row.",
     "paper-ledger":"Mark two corners of the original coating patch.",
     "paper-repeat":"Choose a saved paper patch or mark another area.",
+    "tactile-ledger":"Upload the 8 px-per-cell board; the sheet lists every non-dominated label placement.",
+    "tactile-repeat":"Choose a saved tactile sheet, then send the six loose label positions as loose_labels.",
   }[operation()] || instructions[tool.drawing];
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
   element("advanced").value = "";
@@ -304,6 +308,11 @@ function updateFields() {
     "relief-row":{points:[[116,161],[355,161]],row:161},
     "paper-ledger":{points:[[286,67],[398,97]]},
     "paper-repeat":{points:[[286,67],[398,97]]},
+    "tactile-ledger":{cell_px:8,max_lead_cells:10,cell_uniformity:42},
+    "tactile-repeat":{loose_labels:[
+      {contact:0,row:0,left:1},{contact:1,row:0,left:4},{contact:2,row:3,left:4},
+      {contact:3,row:4,left:2},{contact:4,row:7,left:1},{contact:5,row:7,left:4},
+    ]},
   };
   element("advanced").placeholder = JSON.stringify(examples[operation()] || {});
   configureControlPatches(state.current?.measurement.synthetic && examples[operation()]);
@@ -355,6 +364,8 @@ const savedInput = {
     readout:guide => guide.worksheet_label + " · " + guide.recorded_head},
   "paper-repeat": {source:"paper-ledger", parameter:"paper_finding", label:"Saved relief stock",
     readout:guide => guide.bounds_xyxy.join(", ")},
+  "tactile-repeat": {source:"tactile-ledger", parameter:"tactile_finding", label:"Saved tactile sheet",
+    readout:guide => `${guide.rows}×${guide.cols} board · ${guide.contacts.length} contacts · lead ≤ ${guide.max_lead_cells}`},
 };
 
 function updateSavedOriginalField() {
@@ -459,7 +470,88 @@ function profileChart(item) {
   draw.stroke();
   return canvas;
 }
+function tactileReport(target, report) {
+  const blocks = [];
+  if (report.legend) blocks.push(make("p", report.legend));
+  if (report.decision?.reason) {
+    const verdict = make("p", report.decision.reason);
+    verdict.className = report.decision.usable ? "tactile-ok" : "tactile-bad";
+    blocks.push(verdict);
+  }
+  const frontier = report.pareto_frontier;
+  if (frontier?.length) {
+    blocks.push(make("h4", `Pareto placement sheet · ${frontier.length} non-dominated plan(s)`));
+    const table = make("table");
+    const head = make("tr");
+    head.append(make("th","Plan"), make("th","Line total (cell steps)"),
+      make("th","Relief cells covered"));
+    table.append(head);
+    const adopted = report.recommended;
+    frontier.forEach((plan, index) => {
+      const tr = make("tr");
+      const name = adopted && plan === adopted ? `#${index + 1} (adopted)` : `#${index + 1}`;
+      tr.append(make("td", name), make("td", String(plan.line_total_cells)),
+        make("td", String(plan.covered_relief_cells)));
+      table.append(tr);
+    });
+    blocks.push(table);
+    if (report.shortest_line_anchor && report.trade_moves?.length) {
+      const anchor = report.shortest_line_anchor;
+      blocks.push(make("p", `Shortest-line anchor: line ${anchor.line_total_cells}, cover ${anchor.covered_relief_cells}. `
+        + `Adopted: line ${adopted.line_total_cells}, cover ${adopted.covered_relief_cells}.`));
+      const moves = make("ul");
+      for (const move of report.trade_moves) {
+        moves.append(make("li",
+          `Contact ${move.contact} RGB ${move.contact_rgb.join("/")}: label ${JSON.stringify(move.from_label_cells)} `
+          + `→ ${JSON.stringify(move.to_label_cells)} · line change ${signed(move.line_length_change)} `
+          + `· relief change ${signed(move.relief_cover_change)}`));
+      }
+      blocks.push(moves);
+    }
+    const labels = (adopted ?? frontier[0]).labels;
+    blocks.push(make("h4", "Per-contact label and straightedge"));
+    const detail = make("table");
+    const head2 = make("tr");
+    head2.append(make("th","Contact"), make("th","Contact cell"), make("th","Label cells"),
+      make("th","Entry"), make("th","Line start→end"), make("th","Line length"),
+      make("th","Relief covered"));
+    detail.append(head2);
+    for (const label of labels) {
+      const tr = make("tr");
+      tr.append(make("td", String(label.contact)),
+        make("td", label.contact_cell.join(",")),
+        make("td", label.label_cells.map(cell => cell.join(",")).join(" / ")),
+        make("td", label.entry_cell.join(",")),
+        make("td", `${label.line_start.join(",")} → ${label.line_end.join(",")} (${label.orientation})`),
+        make("td", String(label.line_length_cells)),
+        make("td", String(label.covered_relief_cells)));
+      detail.append(tr);
+    }
+    blocks.push(detail);
+  }
+  if (report.violations?.length) {
+    blocks.push(make("h4", "Placement violations to correct"));
+    const list = make("ul");
+    list.className = "tactile-bad";
+    for (const note of report.violations) list.append(make("li", note));
+    blocks.push(list);
+  }
+  if (report.budget_comparison) {
+    const b = report.budget_comparison;
+    const line = make("p", `Line delta ${signed(b.line_delta_cells)} cells · relief delta `
+      + `${signed(b.relief_delta_cells)} cells · acceptable alternative: ${b.acceptable_alternative ? "yes" : "no"}`);
+    line.className = b.acceptable_alternative ? "tactile-ok" : "tactile-bad";
+    blocks.push(line);
+  }
+  target.replaceChildren(...blocks);
+}
+const signed = value => (value > 0 ? "+" : "") + value;
+
 function reportData(target, report) {
+  if (report.title === "Tactile label placement sheet" || report.title === "Tactile placement repeat check") {
+    tactileReport(target, report);
+    return;
+  }
   const result = [];
   if (report.legend) result.push(make("p",report.legend));
   if (report.decision?.reason) result.push(make("p",report.decision.reason));
@@ -556,6 +648,13 @@ async function showFinding(id) {
   element("status-history").replaceChildren(...data.review.history.map(row => make("p",row.status + " · " + row.reviewer + " · " + longDate(row.recorded_at) + (row.note ? " · " + row.note : ""))));
   metrics(element("saved-stats"), data.report.statistics);
   reportData(element("saved-data"), data.report);
+  const tactileLink = element("download-tactile-board");
+  if (data.operation === "tactile-ledger" || data.operation === "tactile-repeat") {
+    tactileLink.hidden = false;
+    tactileLink.href = resURL(id, "tactile-board.png") + "?cell_pixels=48";
+  } else {
+    tactileLink.hidden = true;
+  }
   updateEvidenceLinks();
   paintFindings();
 }
