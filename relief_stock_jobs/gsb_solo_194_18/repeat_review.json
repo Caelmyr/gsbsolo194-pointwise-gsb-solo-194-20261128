@@ -1,0 +1,204 @@
+{
+  "document": "Relief stock repeat - per-segment review",
+  "job": "gsb_solo_194_18",
+  "evidence_used": [
+    "original camera phase: depth mod 4 per cell",
+    "single datum: A1 = 4 ticks, reused by every segment and mounting",
+    "repeat bridge rulers: absolute adjacent step magnitudes only"
+  ],
+  "global_note": "the photographed A4-A5 bridge says two ticks while the order says one; no depth map of the whole plate agrees with every photographed ruler, so the whole-plate map fails and each signed segment is adjudicated separately; the contradicting bridge only poisons the segment containing it",
+  "segments": [
+    {
+      "segment_id": "S1",
+      "line": "top_side",
+      "cells": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7"
+      ],
+      "order_depths_ticks": [
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        6
+      ],
+      "photographed_step_magnitudes": [
+        1,
+        1,
+        1,
+        2,
+        null,
+        null
+      ],
+      "decision": "mismatch",
+      "reason": "a photographed bridge inside this segment contradicts the order depths and the original phase; no depth map consistent with the repeat saves this segment"
+    },
+    {
+      "segment_id": "S2a",
+      "line": "bottom_side_mounting_1",
+      "cells": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "order_depths_ticks": [
+        6,
+        6,
+        7,
+        6,
+        5,
+        4
+      ],
+      "photographed_step_magnitudes": [
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "decision": "verified",
+      "reason": "local rulers alone leave alternatives, but other photographed rulers loop back to the datum and, with the original phase, uniquely restore the order"
+    },
+    {
+      "segment_id": "S2b",
+      "line": "bottom_side_mounting_2_handoff",
+      "cells": [
+        "B6",
+        "B7"
+      ],
+      "order_depths_ticks": [
+        4,
+        3
+      ],
+      "photographed_step_magnitudes": [
+        null
+      ],
+      "decision": "pending",
+      "reason": "a bridge ruler is missing and no alternative real-ruler loop uniquely restores every cell; the missing ruler stays outstanding"
+    },
+    {
+      "segment_id": "S3",
+      "line": "thin_ridge_col2",
+      "cells": [
+        "A2",
+        "B2"
+      ],
+      "order_depths_ticks": [
+        5,
+        6
+      ],
+      "photographed_step_magnitudes": [
+        1
+      ],
+      "decision": "verified",
+      "reason": "local rulers alone leave alternatives, but other photographed rulers loop back to the datum and, with the original phase, uniquely restore the order"
+    },
+    {
+      "segment_id": "S4",
+      "line": "thin_ridge_col4",
+      "cells": [
+        "A4",
+        "B4"
+      ],
+      "order_depths_ticks": [
+        5,
+        6
+      ],
+      "photographed_step_magnitudes": [
+        1
+      ],
+      "decision": "verified",
+      "reason": "local rulers alone leave alternatives, but other photographed rulers loop back to the datum and, with the original phase, uniquely restore the order"
+    },
+    {
+      "segment_id": "S5",
+      "line": "thin_ridge_col6",
+      "cells": [
+        "A6",
+        "B6"
+      ],
+      "order_depths_ticks": [
+        5,
+        4
+      ],
+      "photographed_step_magnitudes": [
+        1
+      ],
+      "decision": "verified",
+      "reason": "local rulers alone leave alternatives, but other photographed rulers loop back to the datum and, with the original phase, uniquely restore the order"
+    }
+  ],
+  "bottom_side": {
+    "rule": "one-breath line: any pending or failed part holds the whole line",
+    "S2a_mounting_1": "verified",
+    "S2b_mounting_2": "pending",
+    "whole_line_released": false
+  },
+  "mounting_1_receipt": {
+    "segments": [
+      "S1",
+      "S2a",
+      "S3",
+      "S4",
+      "S5"
+    ],
+    "released": [
+      "S2a",
+      "S3",
+      "S4",
+      "S5"
+    ],
+    "held": [
+      "S1"
+    ]
+  },
+  "mounting_2_receipt": {
+    "segments": [
+      "S2b"
+    ],
+    "released": [],
+    "held": [
+      "S2b"
+    ]
+  },
+  "missing_rulers_kept_outstanding": [
+    "A5-A6",
+    "A6-A7",
+    "B6-B7",
+    "A7-B7"
+  ],
+  "broken_step_followups": [
+    {
+      "edge": "A1-B1",
+      "bridged_on_repeat": true,
+      "magnitude_ticks": 2,
+      "order_magnitude_ticks": 2,
+      "needs_manual_supplement": false
+    },
+    {
+      "edge": "A3-B3",
+      "bridged_on_repeat": true,
+      "magnitude_ticks": 3,
+      "order_magnitude_ticks": 3,
+      "needs_manual_supplement": false
+    },
+    {
+      "edge": "A7-B7",
+      "bridged_on_repeat": false,
+      "magnitude_ticks": null,
+      "order_magnitude_ticks": 3,
+      "needs_manual_supplement": true
+    }
+  ],
+  "no_re_cut_after_repeat": true
+}

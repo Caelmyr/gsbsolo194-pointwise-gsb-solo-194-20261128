@@ -1,0 +1,482 @@
+{
+  "document": "Relief stock ledger - measurement order",
+  "job": "gsb_solo_194_18",
+  "plate_grid": {
+    "rows": 2,
+    "columns": 7,
+    "first_center_x": 14,
+    "x_pitch_px": 10,
+    "center_y_px": [
+      18,
+      38
+    ]
+  },
+  "camera_code_convention": {
+    "gray_codes": {
+      "0": 32,
+      "1": 96,
+      "2": 160,
+      "3": 224
+    },
+    "meaning": "gray code identifies depth mod 4 only",
+    "depth_domain_ticks": [
+      0,
+      7
+    ],
+    "original_page_holds_camera_codes_only": true
+  },
+  "origin": {
+    "cell": "A1",
+    "site_measured_depth_ticks": 4,
+    "rule": "one origin, one depth; this depth is reused unchanged by every segment and both mountings"
+  },
+  "walk_rule": "a continuous ruler walk may only cross bridges whose absolute depth difference is <= 1 tick",
+  "adopted_depth_map": {
+    "rows": [
+      {
+        "row": "A",
+        "y": 18,
+        "cells": [
+          {
+            "cell": "A1",
+            "x": 14,
+            "depth_ticks": 4,
+            "camera_gray_code": 32
+          },
+          {
+            "cell": "A2",
+            "x": 24,
+            "depth_ticks": 5,
+            "camera_gray_code": 96
+          },
+          {
+            "cell": "A3",
+            "x": 34,
+            "depth_ticks": 4,
+            "camera_gray_code": 32
+          },
+          {
+            "cell": "A4",
+            "x": 44,
+            "depth_ticks": 5,
+            "camera_gray_code": 96
+          },
+          {
+            "cell": "A5",
+            "x": 54,
+            "depth_ticks": 4,
+            "camera_gray_code": 32
+          },
+          {
+            "cell": "A6",
+            "x": 64,
+            "depth_ticks": 5,
+            "camera_gray_code": 96
+          },
+          {
+            "cell": "A7",
+            "x": 74,
+            "depth_ticks": 6,
+            "camera_gray_code": 160
+          }
+        ]
+      },
+      {
+        "row": "B",
+        "y": 38,
+        "cells": [
+          {
+            "cell": "B1",
+            "x": 14,
+            "depth_ticks": 6,
+            "camera_gray_code": 160
+          },
+          {
+            "cell": "B2",
+            "x": 24,
+            "depth_ticks": 6,
+            "camera_gray_code": 160
+          },
+          {
+            "cell": "B3",
+            "x": 34,
+            "depth_ticks": 7,
+            "camera_gray_code": 224
+          },
+          {
+            "cell": "B4",
+            "x": 44,
+            "depth_ticks": 6,
+            "camera_gray_code": 160
+          },
+          {
+            "cell": "B5",
+            "x": 54,
+            "depth_ticks": 5,
+            "camera_gray_code": 96
+          },
+          {
+            "cell": "B6",
+            "x": 64,
+            "depth_ticks": 4,
+            "camera_gray_code": 32
+          },
+          {
+            "cell": "B7",
+            "x": 74,
+            "depth_ticks": 3,
+            "camera_gray_code": 224
+          }
+        ]
+      }
+    ]
+  },
+  "inferred_values_kept_separate_from_camera_original": true,
+  "all_bridges": [
+    {
+      "edge": "A1-A2",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A2-A3",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A3-A4",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A4-A5",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A5-A6",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A6-A7",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "B1-B2",
+      "orientation": "horizontal",
+      "abs_step_ticks": 0,
+      "walkable": true
+    },
+    {
+      "edge": "B2-B3",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "B3-B4",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "B4-B5",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "B5-B6",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "B6-B7",
+      "orientation": "horizontal",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A1-B1",
+      "orientation": "vertical",
+      "abs_step_ticks": 2,
+      "walkable": false
+    },
+    {
+      "edge": "A2-B2",
+      "orientation": "vertical",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A3-B3",
+      "orientation": "vertical",
+      "abs_step_ticks": 3,
+      "walkable": false
+    },
+    {
+      "edge": "A4-B4",
+      "orientation": "vertical",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A5-B5",
+      "orientation": "vertical",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A6-B6",
+      "orientation": "vertical",
+      "abs_step_ticks": 1,
+      "walkable": true
+    },
+    {
+      "edge": "A7-B7",
+      "orientation": "vertical",
+      "abs_step_ticks": 3,
+      "walkable": false
+    }
+  ],
+  "broken_steps": [
+    {
+      "edge": "A1-B1",
+      "kind": "left_end",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "abs_step_ticks": 2,
+      "photographed_on_repeat": true,
+      "note": "Left end of the outer loop; cannot be walked, measured as a bridge."
+    },
+    {
+      "edge": "A3-B3",
+      "kind": "ridge_col3",
+      "cells": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "abs_step_ticks": 3,
+      "photographed_on_repeat": true,
+      "note": "Column 3 is not one of the protected thin ridges; ridge splits."
+    },
+    {
+      "edge": "A7-B7",
+      "kind": "right_end",
+      "cells": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          6
+        ]
+      ],
+      "abs_step_ticks": 3,
+      "photographed_on_repeat": false,
+      "note": "Right end of the outer loop; ruler missed on the repeat, stays outstanding."
+    }
+  ],
+  "signed_segments": [
+    {
+      "segment_id": "S1",
+      "line": "top_side",
+      "cells": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7"
+      ],
+      "steps": 6,
+      "walk": "continuous_ruler_walk",
+      "depths_ticks": [
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "segment_id": "S2a",
+      "line": "bottom_side_mounting_1",
+      "cells": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "steps": 5,
+      "walk": "continuous_ruler_walk",
+      "depths_ticks": [
+        6,
+        6,
+        7,
+        6,
+        5,
+        4
+      ]
+    },
+    {
+      "segment_id": "S2b",
+      "line": "bottom_side_mounting_2_handoff",
+      "cells": [
+        "B6",
+        "B7"
+      ],
+      "steps": 1,
+      "walk": "continuous_ruler_walk",
+      "depths_ticks": [
+        4,
+        3
+      ]
+    },
+    {
+      "segment_id": "S3",
+      "line": "thin_ridge_col2",
+      "cells": [
+        "A2",
+        "B2"
+      ],
+      "steps": 1,
+      "walk": "continuous_ruler_walk",
+      "depths_ticks": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment_id": "S4",
+      "line": "thin_ridge_col4",
+      "cells": [
+        "A4",
+        "B4"
+      ],
+      "steps": 1,
+      "walk": "continuous_ruler_walk",
+      "depths_ticks": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment_id": "S5",
+      "line": "thin_ridge_col6",
+      "cells": [
+        "A6",
+        "B6"
+      ],
+      "steps": 1,
+      "walk": "continuous_ruler_walk",
+      "depths_ticks": [
+        5,
+        4
+      ]
+    }
+  ],
+  "thin_ridge_requirement": "columns 2, 4, 6 stay walkable top-to-bottom and are signed as one segment each",
+  "mountings": [
+    {
+      "mounting": 1,
+      "origin_cell": "A1",
+      "origin_depth_ticks": 4,
+      "rezero_cell": null,
+      "scope_segments": [
+        "S1",
+        "S2a",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "scope_cells": [
+        "A1..A7",
+        "B1..B6",
+        "ridges A2-B2, A4-B4, A6-B6"
+      ],
+      "receipt": "process 1 may accept each in-scope segment independently once verified on the repeat"
+    },
+    {
+      "mounting": 2,
+      "origin_cell": "A1 (depth convention reused, no new origin)",
+      "rezero_cell": "B6",
+      "rezero_at_original_grid_center": true,
+      "scope_segments": [
+        "S2b"
+      ],
+      "scope_cells": [
+        "B6",
+        "B7"
+      ],
+      "receipt": "process 2 accepts the B6-B7 tail independently; B6 is the shared handoff cell",
+      "extra_setup": "one additional ruler setup is the price of splitting the bottom side"
+    }
+  ],
+  "mounting_choice_rationale": "A single mounting would make the whole one-breath bottom side B1-B7 one receipt, so any unverified tail holds up every fully evidenced cell. Splitting at the only legal re-zero cell B6 costs one extra setup but lets the two processes accept separately; minimizing setups is the secondary objective after keeping evidenced work deliverable when repeat photos are missing.",
+  "bottom_side_handoff": {
+    "line": "bottom side B1-B7 is walkable in one breath",
+    "signed_as": [
+      "S2a (B1-B6, mounting 1)",
+      "S2b (B6-B7, mounting 2)"
+    ],
+    "handoff_cell": "B6",
+    "rule": "ruler frame stops only at the original B6 grid center and is re-zeroed there",
+    "whole_line_release_rule": "the bottom side as a whole is not released while any part remains pending, even though S2a is already receivable"
+  },
+  "repeat_convention": {
+    "patch_origins_x": [
+      14,
+      24,
+      34,
+      44,
+      54,
+      64,
+      14,
+      24,
+      34,
+      44,
+      54,
+      64,
+      74
+    ],
+    "patch_rows_y": {
+      "top_h": 14,
+      "bottom_h": 30,
+      "vertical": 46
+    },
+    "gray_code": "16 + 32 * measured absolute step; code 0 means the bridge ruler was not photographed",
+    "ruler_gives": "absolute magnitude of the depth difference between the two adjacent cells only",
+    "acceptance": "per signed segment; verify / pending / mismatch; segments under separate mountings are accepted independently"
+  },
+  "no_re_cut_after_repeat": true
+}
