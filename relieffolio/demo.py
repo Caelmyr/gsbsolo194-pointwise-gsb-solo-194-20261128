@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 from PIL import Image, ImageDraw
 
+from .drainage import CARD_GEOMETRY, CARD_SIZE, RECEIPT_GEOMETRY, RECEIPT_SIZE, OUTLETS
 from .frame import Frame, Scene
 
 
@@ -58,4 +59,158 @@ def survey_frames():
             "notes":"Procedural native depth marks and separate original detector support.",
         },synthetic=True)
         frames.append(Frame(gauge_photo(index),native,scene))
+    return frames
+
+
+# --------------------------------------------------------------------------- #
+# Drainage work card and independent receipts
+# --------------------------------------------------------------------------- #
+
+DRAINAGE_CARD = {
+    "source_A": 6, "source_B": 6, "chamber_capacity": 4,
+    "channels": {"O1": (3, 0), "O2": (0, 3), "O3": (3, 3), "O4": (0, 2)},
+}
+DARK = (55, 60, 57)
+PAPER = (214, 209, 196)
+LIT = {"green": (47, 184, 61), "blue": (52, 99, 196), "amber": (207, 128, 44)}
+OFF = (132, 126, 119)
+
+
+def _draw_tick_band(chart, native, y, x0, stride, count, limit, colour, unreadable=()):
+    rows = np.flatnonzero(np.abs(np.arange(chart.shape[0]) - y) <= 2)
+    for index in range(limit):
+        x = x0 + index * stride
+        chart[rows, x] = LIT[colour] if index < count else OFF
+        if index in unreadable:
+            native[y, x] = False
+
+
+def drainage_card_photo():
+    height, width = CARD_SIZE
+    chart = np.full((height, width, 3), DARK, dtype=np.uint8)
+    chart[24:282, 24:442] = PAPER
+    native = np.ones((height, width), dtype=bool)
+    for name, geometry in CARD_GEOMETRY["source"].items():
+        _draw_tick_band(chart, native, geometry["y"], geometry["x0"], geometry["stride"],
+                        DRAINAGE_CARD[f"source_{name}"], geometry["limit"], geometry["colour"])
+    chamber = CARD_GEOMETRY["chamber"]
+    _draw_tick_band(chart, native, chamber["y"], chamber["x0"], chamber["stride"],
+                    DRAINAGE_CARD["chamber_capacity"], chamber["limit"], chamber["colour"])
+    for geometry in CARD_GEOMETRY["channels"]:
+        cap_a, cap_b = DRAINAGE_CARD["channels"][geometry["outlet"]]
+        _draw_tick_band(chart, native, geometry["y"], geometry["x0"], geometry["stride"],
+                        cap_a, geometry["limit"], "green")
+        _draw_tick_band(chart, native, geometry["y"] + 14, geometry["x0"], geometry["stride"],
+                        cap_b, geometry["limit"], "blue")
+    image = Image.fromarray(chart)
+    pen = ImageDraw.Draw(image)
+    pen.text((40, 8), "SMALL RELIEF MOULD · DRAINAGE WORK CARD", fill=DARK)
+    pen.text((300, 272), "A ticks / B ticks / chamber / fixed outlet capacities", fill=DARK)
+    for geometry, label in zip(CARD_GEOMETRY["channels"], ("O1 direct A", "O2 direct B", "O3 chamber", "O4 direct B")):
+        pen.text((300, geometry["y"] - 4), label, fill=DARK)
+    return np.asarray(image), native
+
+
+def _chip_bits(value, width=4):
+    return [(value >> shift) & 1 for shift in range(width - 1, -1, -1)]
+
+
+def drainage_receipt_photo(movements, *, unreadable_fields=(), name_suffix=""):
+    """Render an independently filled receipt from actual cup movements.
+
+    ``movements`` is a list of dicts with outlet/source/ticks/cup.  One receipt
+    row per cup; a cup that catches both sources shows both tick bands filled.
+    ``unreadable_fields`` marks detector gaps like (cup, "source_B").
+    """
+    height, width = RECEIPT_SIZE
+    chart = np.full((height, width, 3), DARK, dtype=np.uint8)
+    chart[18:292, 18:448] = PAPER
+    native = np.ones((height, width), dtype=bool)
+    geometry = RECEIPT_GEOMETRY
+
+    by_cup = {}
+    for movement in movements:
+        by_cup.setdefault(movement["cup"], []).append(movement)
+
+    for row_index, cup in enumerate(sorted(by_cup)):
+        y0 = geometry["row_y0"][row_index]
+        cup_rows = by_cup[cup]
+        outlet = cup_rows[0]["outlet"]
+        outlet_code = OUTLETS.index(outlet) + 1
+        for x, bit in zip(geometry["outlet_x"], _chip_bits(outlet_code, width=3)):
+            chart[y0, x] = LIT["amber"] if bit else OFF
+        a_ticks = sum(m["ticks"] for m in cup_rows if m["source"] == "A")
+        b_ticks = sum(m["ticks"] for m in cup_rows if m["source"] == "B")
+        a_unread = [2] if (cup, "source_A") in unreadable_fields else ()
+        b_unread = [2] if (cup, "source_B") in unreadable_fields else ()
+        for source, ticks, gaps in (("A", a_ticks, a_unread), ("B", b_ticks, b_unread)):
+            spec = geometry["ticks"][source]
+            _draw_tick_band(chart, native, y0 + geometry["row_dy"][source], spec["x0"],
+                            spec["stride"], ticks, spec["limit"], spec["colour"], unreadable=gaps)
+        cup_gap = (cup, "cup") in unreadable_fields
+        for index, (x, bit) in enumerate(zip(geometry["cup_x"], _chip_bits(cup, width=4))):
+            chart[y0, x] = LIT["amber"] if bit else OFF
+            if cup_gap and index == 2:
+                native[y0, x] = False
+
+    image = Image.fromarray(chart)
+    pen = ImageDraw.Draw(image)
+    pen.text((34, 6), "INDEPENDENT DRAINAGE RECEIPT " + name_suffix, fill=DARK)
+    for row_index, cup in enumerate(sorted(by_cup)):
+        y0 = geometry["row_y0"][row_index]
+        pen.text((18, y0 - 2), f"row {row_index + 1}", fill=DARK)
+        pen.text((76, y0 + 8), "A", fill=DARK)
+        pen.text((76, y0 + 18), "B", fill=DARK)
+        pen.text((246, y0 - 2), "cup", fill=DARK)
+    return np.asarray(image), native
+
+
+def drainage_frames():
+    when = datetime(2026, 11, 29, 8, 0, tzinfo=timezone.utc)
+
+    def scene(name, kind, minutes, notes):
+        return Scene.read({
+            "name": name, "captured_at": (when + timedelta(minutes=minutes)).isoformat(),
+            "orientation": "upright", "light_mode": "reflected",
+            "instrument": "Bench drainage card camera", "specimen_kind": kind,
+            "specimen_part": "drainage-bench", "mm_per_pixel": .1, "notes": notes,
+        }, synthetic=True)
+
+    card_rgb, card_native = drainage_card_photo()
+    frames = [Frame(card_rgb, card_native,
+                    scene("Small mould · drainage work card", "drainage-card", 0,
+                          "Original work-card photograph with fixed channel directions."))]
+
+    # Optimal order chosen by the bench rules: two simultaneous trips, all 12
+    # ticks out, no chamber use, so both routes stay independent whole samples.
+    confirmed_movements = [
+        {"outlet": "O1", "source": "A", "ticks": 3, "cup": 1},
+        {"outlet": "O4", "source": "B", "ticks": 1, "cup": 2},
+        {"outlet": "O1", "source": "A", "ticks": 3, "cup": 3},
+        {"outlet": "O2", "source": "B", "ticks": 3, "cup": 4},
+        {"outlet": "O4", "source": "B", "ticks": 2, "cup": 5},
+    ]
+    rgb, native = drainage_receipt_photo(confirmed_movements, name_suffix="(actual labels)")
+    frames.append(Frame(rgb, native, scene("Small mould · receipt as filled", "drainage-receipt", 6,
+                                           "Independent receipt matching the saved order.")))
+
+    # A receipt whose real labels violate the order: cup 1 caught four ticks of
+    # source A at O1 although the fixed channel only passes three per trip.
+    rejected_movements = [
+        {"outlet": "O1", "source": "A", "ticks": 4, "cup": 1},
+        {"outlet": "O4", "source": "B", "ticks": 1, "cup": 2},
+        {"outlet": "O1", "source": "A", "ticks": 3, "cup": 3},
+        {"outlet": "O2", "source": "B", "ticks": 3, "cup": 4},
+        {"outlet": "O4", "source": "B", "ticks": 2, "cup": 5},
+    ]
+    rgb, native = drainage_receipt_photo(rejected_movements, name_suffix="(over-capacity)")
+    frames.append(Frame(rgb, native, scene("Small mould · receipt over-capacity", "drainage-receipt", 12,
+                                           "Receipt whose real labels exceed a fixed channel.")))
+
+    # A receipt whose original photograph has an unreadable source-B band on
+    # the O2 cup row.  It can neither verify nor exclude until re-read.
+    rgb, native = drainage_receipt_photo(confirmed_movements, unreadable_fields=((4, "source_B"),),
+                                         name_suffix="(gap)")
+    frames.append(Frame(rgb, native, scene("Small mould · receipt with detector gap", "drainage-receipt", 18,
+                                           "Receipt band partly outside detector support.")))
     return frames

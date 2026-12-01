@@ -24,7 +24,7 @@ const palettes = {
   gray:"linear-gradient(90deg,#161719,#f8f8f8)",
   moss:"linear-gradient(90deg,#0a181a,#167053,#abc069,#f9efa7)",
 };
-const tabs = ["measure", "results", "exchange"];
+const tabs = ["measure", "results", "drainage", "exchange"];
 
 const fetchJSON = async (url, opts = {}) => {
   const response = await fetch(url, opts);
@@ -113,6 +113,8 @@ async function loadSurvey(id, selected) {
     updateFields();
   }
   await listFindings();
+  paintDrainageSelectors();
+  await loadDrainageOrders();
   remember();
 }
 function remember() {
@@ -713,6 +715,242 @@ click("restore-exchange",async () => {
   await loadSurvey(data.survey.id);
   notice("Restored " + data.results + " findings for independent review.");
 });
+// ---------------------------------------------------------------------------
+// Drainage orders and independent receipts
+// ---------------------------------------------------------------------------
+
+const drainageState = { orders: [], active: null };
+const dEl = id => element(id);
+const dNotice = (value, error = false) => {
+  const node = dEl("drainage-notice");
+  node.textContent = value;
+  node.classList.toggle("error", error);
+};
+const drainageURL = (suffix = "") => surveyURL("drainage" + (suffix ? "/" + suffix : ""));
+
+function drainageCaptureOptions() {
+  return state.captures.filter(item =>
+    ["drainage-card", "drainage-receipt"].includes(item.measurement.specimen_kind));
+}
+
+function paintDrainageSelectors() {
+  const photos = drainageCaptureOptions();
+  const cardSelect = dEl("drainage-card-select");
+  const receiptSelect = dEl("drainage-receipt-select");
+  const cards = photos.filter(item => item.measurement.specimen_kind === "drainage-card");
+  const receipts = photos.filter(item => item.measurement.specimen_kind === "drainage-receipt");
+  cardSelect.replaceChildren(option("", "Choose a work card photo"),
+    ...cards.map(item => option(item.id, item.measurement.name)));
+  receiptSelect.replaceChildren(option("", "Choose a receipt photo"),
+    ...receipts.map(item => option(item.id, item.measurement.name)));
+}
+
+async function loadDrainageOrders() {
+  if (!state.survey) return;
+  const data = await fetchJSON(drainageURL("orders"));
+  drainageState.orders = data.orders;
+  paintDrainageOrders();
+  if (drainageState.active) {
+    const still = data.orders.find(item => item.id === drainageState.active.id);
+    if (still) await showDrainageOrder(still.id);
+    else { drainageState.active = null; dEl("drainage-detail").hidden = true; }
+  }
+}
+
+function paintDrainageOrders() {
+  const list = dEl("drainage-orders");
+  if (!drainageState.orders.length) {
+    list.replaceChildren(make("p", "No drainage order has been saved for this mould yet."));
+    return;
+  }
+  list.replaceChildren(...drainageState.orders.map(order => {
+    const stats = order.report.statistics;
+    const button = make("button", undefined, "drainage-order-card");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(order.id === drainageState.active?.id));
+    button.append(
+      make("strong", `Order ${order.id.slice(0, 8)} · ${stats.total_drained} ticks · ${stats.trips} trips`),
+      make("small", `dry: ${stats.dry_mould ? "yes" : "no"} · independent samples: ${stats.independent_samples} · chamber ticks: ${stats.chamber_ticks}`),
+      make("small", `receipts attached: ${order.receipts.length}`),
+    );
+    button.addEventListener("click", () => showDrainageOrder(order.id).catch(err));
+    return button;
+  }));
+}
+
+function metric(label, value) {
+  const node = make("div", undefined, "metric");
+  node.append(make("strong", valueLabel(value)), make("small", label));
+  return node;
+}
+
+function table(headers, rows) {
+  const tableNode = make("table");
+  const head = make("tr");
+  head.append(...headers.map(h => make("th", h)));
+  tableNode.append(head);
+  for (const row of rows) {
+    const tr = make("tr");
+    tr.append(...row.map(cell => make("td", valueLabel(cell))));
+    tableNode.append(tr);
+  }
+  return tableNode;
+}
+
+async function showDrainageOrder(orderId) {
+  const data = await fetchJSON("/api/drainage/orders/" + orderId);
+  drainageState.active = data;
+  dEl("drainage-detail").hidden = false;
+  dEl("drainage-title").textContent = data.report.title;
+  dEl("drainage-meta").textContent =
+    `${data.report.work_card.fallback_used.length ? "material-window fallback: " + data.report.work_card.fallback_used.join(", ") : "all readings from the original photo"} · saved ${data.created_at}`;
+  const stats = data.report.statistics;
+  dEl("drainage-stats").replaceChildren(make("div", undefined, "metrics"));
+  dEl("drainage-stats").firstChild.replaceChildren(
+    metric("candidate plans", stats.candidate_plans),
+    metric("trips", stats.trips),
+    metric("ticks drained", stats.total_drained),
+    metric("dry mould", stats.dry_mould),
+    metric("independent samples", stats.independent_samples),
+    metric("chamber ticks", stats.chamber_ticks),
+  );
+
+  const planRows = data.plan.channels.map(row => [
+    row.trip, row.outlet, row.source, row.ticks, row.chamber ? "shared chamber" : "direct", row.cup,
+  ]);
+  const planWrap = make("div");
+  planWrap.append(make("h3", `Chosen order #${data.plan.plan_id} · per-segment release (whole ticks)`));
+  planWrap.append(table(["trip", "outlet", "source", "ticks", "route", "cup"], planRows));
+  planWrap.append(make("p", `Remaining at handover: A ${data.plan.remaining.A}, B ${data.plan.remaining.B} · `
+    + `retained whole-route samples: ${data.plan.retained_samples.join(", ") || "none"} · `
+    + `mixed through chamber: ${data.plan.mixed_sources.join(", ") || "none"}`, "plan-legend"));
+  dEl("drainage-plan").replaceChildren(planWrap);
+
+  const altWrap = make("div");
+  altWrap.append(make("h3", "Alternative delivery outcomes"));
+  const altRows = data.report.alternatives.map(alt => [
+    alt.plan_id, alt.dry ? "yes" : "no", alt.retained_samples.join("|") || "none",
+    `A ${alt.remaining.A} / B ${alt.remaining.B}`, alt.chamber_ticks, alt.trips,
+  ]);
+  altWrap.append(table(["plan", "dry", "samples kept", "left unpassed", "chamber ticks", "trips"], altRows));
+  dEl("drainage-alternatives").replaceChildren(altWrap);
+
+  paintDrainageReceipts(data.receipts);
+  paintDrainageOrders();
+}
+
+function paintDrainageReceipts(receipts) {
+  const container = dEl("drainage-receipts");
+  if (!receipts.length) {
+    container.replaceChildren(make("p", "No independent receipt has been checked against this order."));
+    return;
+  }
+  container.replaceChildren(...receipts.map(receipt => {
+    const card = make("div", undefined, "receipt-card");
+    const report = receipt.check_report;
+    const head = make("div");
+    head.append(make("strong", `Receipt ${receipt.id.slice(0, 8)} `),
+      make("span", report.status, "badge " + report.status));
+    card.append(head, make("p", report.headline));
+    const delivery = report.delivery;
+    card.append(make("p",
+      `dry handover: ${delivery.dry_mould ? "yes" : "no"} · independent samples: ${delivery.independent_samples.join(", ") || "none"} · `
+      + `remaining A ${delivery.remaining.A} / B ${delivery.remaining.B} · contaminated cups: ${delivery.contaminated_cups.join(", ") || "none"}`,
+      "plan-legend"));
+    for (const violation of report.violations) card.append(make("p", "• " + violation, "violation"));
+    for (const gap of report.unreadable) card.append(make("p", `• row ${gap.row}: unreadable ${gap.fields.join(", ")}`, "pending-note"));
+    const rows = report.rows.map(row => [row.row, row.outlet, row.source_a_ticks, row.source_b_ticks, row.cup]);
+    card.append(table(["row", "outlet", "A ticks", "B ticks", "cup"], rows));
+    card.append(receiptReviewForm(receipt));
+    return card;
+  }));
+}
+
+function receiptReviewForm(receipt) {
+  const wrap = make("div", undefined, "receipt-review");
+  const statuses = (receipt.review_history || []).map(h => h.status);
+  wrap.append(make("small", "review trail: " + (statuses.join(" → ") || "none")));
+  const form = make("form");
+  form.className = "review-form";
+  const initials = make("input");
+  initials.placeholder = "Inspector initials";
+  initials.maxLength = 50;
+  const note = make("input");
+  note.placeholder = "Note (required for retake)";
+  note.maxLength = 700;
+  const verifyButton = make("button", "Verify", "primary");
+  verifyButton.type = "submit";
+  verifyButton.disabled = receipt.check_report.status !== "confirmed";
+  const retakeButton = make("button", "Request retake");
+  retakeButton.type = "button";
+  retakeButton.disabled = receipt.check_report.status === "confirmed";
+  const label1 = make("label", "Inspector", );
+  label1.append(initials);
+  const label2 = make("label", "Note");
+  label2.append(note);
+  form.append(label1, label2, verifyButton, retakeButton);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    submitDrainageReview(receipt.id, {status: "verified", reviewer: initials.value, note: note.value}).catch(err);
+  });
+  retakeButton.addEventListener("click", () => {
+    submitDrainageReview(receipt.id, {status: "retake", reviewer: initials.value, note: note.value}).catch(err);
+  });
+  wrap.append(form);
+  return wrap;
+}
+
+async function submitDrainageReview(receiptId, body) {
+  await fetchJSON("/api/drainage/receipts/" + receiptId + "/review", json(body));
+  dNotice("Drainage review decision saved.");
+  await loadDrainageOrders();
+}
+
+async function saveDrainageOrder() {
+  if (!state.survey) throw new Error("Open a survey first.");
+  const captureId = dEl("drainage-card-select").value;
+  if (!captureId) throw new Error("Choose the work card photograph.");
+  let fallback = {};
+  const raw = dEl("drainage-fallback").value.trim();
+  if (raw) {
+    fallback = JSON.parse(raw);
+    if (!fallback || typeof fallback !== "object" || Array.isArray(fallback)) {
+      throw new Error("Material-window readings must be a JSON object.");
+    }
+  }
+  const order = await fetchJSON(drainageURL("orders"), json({
+    capture_id: captureId, fallback, worksheet_label: dEl("drainage-note").value,
+  }));
+  dNotice("Drainage finding saved and selectable again from the order list.");
+  await loadDrainageOrders();
+  await showDrainageOrder(order.id);
+}
+
+async function attachDrainageReceipt() {
+  if (!drainageState.active) throw new Error("Save or open a drainage order first.");
+  const captureId = dEl("drainage-receipt-select").value;
+  if (!captureId) throw new Error("Choose the independent receipt photograph.");
+  const receipt = await fetchJSON(
+    `/api/drainage/orders/${drainageState.active.id}/receipts`, json({capture_id: captureId}));
+  dNotice(`Receipt checked: ${receipt.check_report.status}.`);
+  await loadDrainageOrders();
+  await showDrainageOrder(drainageState.active.id);
+}
+
+async function openDrainageDemo() {
+  dNotice("Opening drainage bench photos…");
+  const survey = await fetchJSON("/api/workspaces/demo/drainage", json({}));
+  await listSurveys();
+  await loadSurvey(survey.id);
+  showTab("drainage");
+  paintDrainageSelectors();
+  dNotice("Drainage work card and three independent receipts are ready.");
+}
+
+click("drainage-save", saveDrainageOrder);
+click("drainage-attach-receipt", attachDrainageReceipt);
+click("open-drainage-demo", openDrainageDemo);
+
 async function boot() {
   const toolData = await fetchJSON("/api/tools");
   setTools(toolData.tools);

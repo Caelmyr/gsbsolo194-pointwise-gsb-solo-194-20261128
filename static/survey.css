@@ -124,3 +124,31 @@ dialog label{display:block;margin:9px 0}
 #control-patches{margin:9px 0;display:grid;gap:7px}
 .control-patch-fields{display:grid;gap:5px;grid-template-columns:1fr;min-width:0}
 .control-patch-fields > :is(button,select,input){width:100%}
+
+.drainage-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:14px}
+.drainage-controls label{flex:1;min-width:180px;font-size:12px}
+.drainage-fallback{flex-basis:100%}
+.drainage-fallback textarea{font-family:ui-monospace,monospace;font-size:11px}
+.drainage-notice{font-size:12px;margin:10px 0;color:#326a56}
+.drainage-notice.error{color:#a74432}
+.drainage-order-list{display:grid;gap:8px;margin:12px 0}
+.drainage-order-card{text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:5px;background:var(--paper)}
+.drainage-order-card[aria-pressed=true]{border-color:#6b96b5;background:#eef4fb}
+.drainage-order-card strong{display:block}
+.drainage-order-card small{display:block;color:var(--soft);margin-top:3px}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;margin-left:6px;text-transform:uppercase}
+.badge.confirmed{background:#dcecd2;color:#3c5a2c}
+.badge.rejected{background:#f3d8d1;color:#8a3a29}
+.badge.pending{background:#f4e8cd;color:#7a5d22}
+.badge.verified{background:#cfe3ef;color:#27506b}
+.badge.retake{background:#ecd9cf;color:#7d3b28}
+#drainage-detail{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:15px}
+#drainage-plan table,#drainage-receipts table,#drainage-alternatives table{border-collapse:collapse;width:100%;font-size:11px;margin:8px 0}
+#drainage-plan :is(th,td),#drainage-receipts :is(th,td),#drainage-alternatives :is(th,td){padding:5px 7px;text-align:left;border-top:1px solid var(--line)}
+.drainage-receipt-box{background:var(--foam);border:1px solid var(--line);border-radius:5px;padding:12px;margin:14px 0}
+.receipt-card{border:1px solid var(--line);border-radius:5px;padding:11px;margin:9px 0;background:var(--paper)}
+.receipt-card .violation{color:#8a3a29;font-size:11px;margin:3px 0}
+.receipt-card .pending-note{color:#7a5d22;font-size:11px;margin:3px 0}
+.receipt-review{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:9px}
+.receipt-review label{flex:1;min-width:120px;font-size:11px}
+.plan-legend{font-size:11px;color:var(--soft);margin:6px 0}

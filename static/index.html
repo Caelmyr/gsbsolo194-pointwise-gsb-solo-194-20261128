@@ -39,6 +39,7 @@
       <nav class="tabs" aria-label="Workbench views">
         <button id="measure-tab" aria-current="page">Measure</button>
         <button id="results-tab">Saved findings <span id="result-count"></span></button>
+        <button id="drainage-tab">Drainage</button>
         <button id="exchange-tab">Exchange</button>
       </nav>
       <section id="measure-panel">
@@ -92,6 +93,41 @@
             <a id="download-grid">Download grid</a>
             <label>Table<select id="table-choice"></select></label><a id="download-table">Download table</a>
           </div>
+        </article>
+      </section>
+      <section id="drainage-panel" hidden>
+        <section class="section-head">
+          <h2>Drainage and sample-retention orders</h2>
+          <p>Read the fixed work-card directions, save the executable whole-tick order, then check an independent receipt from its real labels.</p>
+        </section>
+        <div class="drainage-controls">
+          <label>Work card photo
+            <select id="drainage-card-select"></select>
+          </label>
+          <details class="drainage-fallback">
+            <summary>Material-window readings (only used where the photo cannot read)</summary>
+            <textarea id="drainage-fallback" rows="3" placeholder='{"source_A": 6, "O3_B": 3}'></textarea>
+          </details>
+          <label>Worksheet note<input id="drainage-note" maxlength="120" placeholder="Small relief mould cleaning"></label>
+          <button id="drainage-save" class="primary">Save drainage finding</button>
+          <button id="open-drainage-demo">Open drainage bench photos</button>
+        </div>
+        <p id="drainage-notice" class="drainage-notice" aria-live="polite"></p>
+        <div id="drainage-orders" class="drainage-order-list"></div>
+        <article id="drainage-detail" hidden>
+          <div class="image-toolbar"><div><h2 id="drainage-title"></h2><p id="drainage-meta"></p></div></div>
+          <div id="drainage-stats"></div>
+          <div id="drainage-plan"></div>
+          <div id="drainage-alternatives"></div>
+          <section id="receipt-controls" class="drainage-receipt-box">
+            <h3>Independent receipt (Relief stock repeat)</h3>
+            <div class="review-form">
+              <label>Receipt photo<select id="drainage-receipt-select"></select></label>
+              <button id="drainage-attach-receipt" class="primary">Attach receipt</button>
+            </div>
+            <p id="drainage-receipt-hint">The receipt must be a separate photograph; it is read from its own real labels.</p>
+          </section>
+          <div id="drainage-receipts"></div>
         </article>
       </section>
       <section id="exchange-panel" hidden>

@@ -2,6 +2,7 @@
 
 from io import BytesIO
 from pathlib import Path
+from contextlib import closing
 import os
 import json
 import re
@@ -10,7 +11,8 @@ from flask import Flask, g, jsonify, make_response, request, send_file
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from .archive import create_exchange, public_check, verify_exchange
-from .demo import TRAINING_LABEL, TRAINING_SOURCE, survey_frames
+from .demo import TRAINING_LABEL, TRAINING_SOURCE, survey_frames, drainage_frames
+from .drainage_store import DrainageStore
 from .export import capture_uploads, encoded_csv, fields_for, graphic, grid_csv
 from .frame import Scene, from_upload
 from .fieldreport import field_sheets
@@ -23,7 +25,7 @@ from .render import LAYERS, PALETTES, inspection_view, png_bytes, result_image
 from .reviews import change_status, review_directory
 from .spot_sheet import contact_sheet, replay_spots
 from .store import BrokenEvidence, MissingRecord, StaleRecord, WorkspaceStore
-from .values import InputError, boolean, integer, mapping, sequence, text_value
+from .values import InputError, boolean, integer, mapping, record_id, sequence, text_value
 
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -68,6 +70,7 @@ def create_app(data_root=None):
     app.config["MAX_FORM_MEMORY_SIZE"] = 600 * 1024
     app.config["MAX_FORM_PARTS"] = 30
     store = WorkspaceStore(data_root or os.getenv("RELIEFFOLIO_DATA", "data"))
+    drainage = DrainageStore(store)
 
     @app.after_request
     def shape_response(response):
@@ -123,6 +126,20 @@ def create_app(data_root=None):
     def demo():
         workspace = store.create_demo(TRAINING_SOURCE, TRAINING_LABEL, "Procedural aperture portraits and actual balance-proof witness photographs", survey_frames())
         return jsonify(workspace)
+
+    @app.post("/api/workspaces/demo/drainage")
+    def drainage_demo():
+        source = "relieffolio-drainage-bench-v1"
+        with closing(store.connect()) as conn:
+            existing = conn.execute("SELECT id FROM workspace WHERE source=?", (source,)).fetchone()
+        if existing is not None:
+            return jsonify(store.find_workspace(existing["id"]))
+        workspace = store.create_workspace("Small relief mould · cleaning drainage", "Drainage bench 2")
+        for frame in drainage_frames():
+            store.add_capture(workspace["id"], frame)
+        with store.transaction() as conn:
+            conn.execute("UPDATE workspace SET source=? WHERE id=?", (source, workspace["id"]))
+        return jsonify(store.find_workspace(workspace["id"])), 201
 
     @app.get("/api/workspaces/<workspace_id>")
     def workspace_read(workspace_id):
@@ -343,6 +360,51 @@ def create_app(data_root=None):
         spots = store.spot_readings(capture_id)
         return jsonify(replay_spots(store.load_frame(capture), spots))
 
+    # ------------------------------------------------------------------ #
+    # Drainage orders and independent receipts
+    # ------------------------------------------------------------------ #
+
+    @app.get("/api/workspaces/<workspace_id>/drainage/orders")
+    def drainage_orders(workspace_id):
+        orders = drainage.list_orders(workspace_id)
+        payload = []
+        for order in orders:
+            payload.append(order.public() | {"receipts": [item.public() for item in drainage.list_receipts(order.id)]})
+        return jsonify(orders=payload)
+
+    @app.post("/api/workspaces/<workspace_id>/drainage/orders")
+    def drainage_order_create(workspace_id):
+        store.find_workspace(workspace_id)
+        data = payload()
+        capture_id = record_id(data.get("capture_id"), "work card capture")
+        fallback = mapping(data.get("fallback", {}), "Material-window readings") if data.get("fallback") else {}
+        note = data.get("worksheet_label", "")
+        order = drainage.create_order(workspace_id, capture_id, fallback, note)
+        return jsonify(order.public()), 201
+
+    @app.get("/api/drainage/orders/<order_id>")
+    def drainage_order_read(order_id):
+        order = drainage.find_order(order_id)
+        drainage.verify_order_sources(order)
+        receipts = drainage.list_receipts(order.id)
+        return jsonify(order.public() | {"receipts": [receipt.public() for receipt in receipts]})
+
+    @app.post("/api/drainage/orders/<order_id>/receipts")
+    def drainage_receipt_attach(order_id):
+        data = payload()
+        capture_id = record_id(data.get("capture_id"), "receipt capture")
+        receipt = drainage.attach_receipt(order_id, capture_id)
+        return jsonify(receipt.public() | {"history": drainage.review_history(receipt.id)}), 201
+
+    @app.get("/api/drainage/receipts/<receipt_id>")
+    def drainage_receipt_read(receipt_id):
+        receipt = drainage.find_receipt(receipt_id)
+        drainage.verify_receipt_sources(receipt)
+        return jsonify(receipt.public() | {"history": drainage.review_history(receipt.id)})
+
+    @app.post("/api/drainage/receipts/<receipt_id>/review")
+    def drainage_receipt_review(receipt_id):
+        return jsonify(drainage.review(receipt_id, payload())), 201
 
     return app
 

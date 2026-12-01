@@ -49,6 +49,25 @@ CREATE TABLE IF NOT EXISTS spot(
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS spots_by_capture ON spot(capture_id);
+CREATE TABLE IF NOT EXISTS drainage_order(
+  id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspace(id),
+  capture_id TEXT NOT NULL REFERENCES capture(id),
+  card TEXT NOT NULL, plan TEXT NOT NULL, report TEXT NOT NULL,
+  fingerprint TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS drainage_orders_by_workspace ON drainage_order(workspace_id);
+CREATE TABLE IF NOT EXISTS drainage_receipt(
+  id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES drainage_order(id),
+  capture_id TEXT NOT NULL REFERENCES capture(id),
+  reading TEXT NOT NULL, check_report TEXT NOT NULL,
+  status TEXT NOT NULL, fingerprint TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS drainage_receipts_by_order ON drainage_receipt(order_id);
+CREATE TABLE IF NOT EXISTS drainage_review(
+  id TEXT PRIMARY KEY, receipt_id TEXT NOT NULL REFERENCES drainage_receipt(id),
+  previous TEXT, status TEXT NOT NULL, reviewer TEXT NOT NULL, note TEXT NOT NULL,
+  recorded_at TEXT NOT NULL, revision INTEGER NOT NULL, UNIQUE(receipt_id, revision)
+);
 """
 
 
