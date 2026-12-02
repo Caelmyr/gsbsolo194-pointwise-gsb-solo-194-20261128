@@ -1,0 +1,23 @@
+{
+  "workspace_id": "4a9ca86391e54b78bebd02166dc17a6f",
+  "original_capture": "9822de1575b54ac38ec6069db1bf2b2b",
+  "press_capture": "049c38b23c3e4c78bd6dcf1e57982d34",
+  "ledger_finding": "75be7fdd00194fc18c799474a1d7a6e6",
+  "guidance": {
+    "bounds_xyxy": [
+      140,
+      61,
+      190,
+      111
+    ],
+    "grid": [
+      256,
+      256
+    ],
+    "orientation": "upright",
+    "paper_light_floor": 0.48,
+    "scale_mm": 1.0
+  },
+  "repeat_finding": "db9178c14e1e440392784443044a0b7e",
+  "installed_finding": "853ce05d0f074291b8ebfd49dff261ad"
+}

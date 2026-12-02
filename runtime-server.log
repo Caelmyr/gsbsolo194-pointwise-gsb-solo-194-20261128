@@ -1,0 +1,81 @@
+ * Serving Flask app 'web'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8283
+ * Running on http://10.231.240.129:8283
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [02/Dec/2026 06:54:10] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:09] "[35m[1mPOST /api/workspaces HTTP/1.1[0m" 201 -
+127.0.0.1 - - [02/Dec/2026 06:55:10] "[35m[1mPOST /api/workspaces/4a9ca86391e54b78bebd02166dc17a6f/captures HTTP/1.1[0m" 201 -
+127.0.0.1 - - [02/Dec/2026 06:55:10] "[35m[1mPOST /api/workspaces/4a9ca86391e54b78bebd02166dc17a6f/captures HTTP/1.1[0m" 201 -
+127.0.0.1 - - [02/Dec/2026 06:55:10] "[35m[1mPOST /api/workspaces/4a9ca86391e54b78bebd02166dc17a6f/measure HTTP/1.1[0m" 201 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=152&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=180&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=152&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=180&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=159&y=79&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=173&y=93&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=152&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=180&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=152&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=180&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=159&y=79&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:25] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=173&y=93&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:55:56] "[35m[1mPOST /api/workspaces/4a9ca86391e54b78bebd02166dc17a6f/measure HTTP/1.1[0m" 201 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=152&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=180&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=152&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=180&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=159&y=79&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=173&y=93&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=152&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=180&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=152&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:56:42] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=180&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:57:22] "[35m[1mPOST /api/workspaces/4a9ca86391e54b78bebd02166dc17a6f/measure HTTP/1.1[0m" 201 -
+127.0.0.1 - - [02/Dec/2026 06:57:33] "GET /api/workspaces/4a9ca86391e54b78bebd02166dc17a6f/results HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:57:49] "[35m[1mPOST /api/results/75be7fdd00194fc18c799474a1d7a6e6/review HTTP/1.1[0m" 201 -
+127.0.0.1 - - [02/Dec/2026 06:57:49] "[35m[1mPOST /api/results/db9178c14e1e440392784443044a0b7e/review HTTP/1.1[0m" 201 -
+127.0.0.1 - - [02/Dec/2026 06:57:49] "[35m[1mPOST /api/results/853ce05d0f074291b8ebfd49dff261ad/review HTTP/1.1[0m" 201 -
+127.0.0.1 - - [02/Dec/2026 06:58:27] "POST /api/results/75be7fdd00194fc18c799474a1d7a6e6/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:27] "POST /api/results/db9178c14e1e440392784443044a0b7e/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:27] "POST /api/results/853ce05d0f074291b8ebfd49dff261ad/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:27] "GET /api/results/853ce05d0f074291b8ebfd49dff261ad HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:35] "GET /api/results/853ce05d0f074291b8ebfd49dff261ad HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "POST /api/results/75be7fdd00194fc18c799474a1d7a6e6/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "POST /api/results/db9178c14e1e440392784443044a0b7e/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "POST /api/results/853ce05d0f074291b8ebfd49dff261ad/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/results/853ce05d0f074291b8ebfd49dff261ad HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=152&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=180&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=152&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=180&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=159&y=79&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=173&y=93&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=152&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=180&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=152&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=180&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=159&y=79&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:58:45] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=173&y=93&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "POST /api/results/75be7fdd00194fc18c799474a1d7a6e6/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "POST /api/results/db9178c14e1e440392784443044a0b7e/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "POST /api/results/853ce05d0f074291b8ebfd49dff261ad/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/results/853ce05d0f074291b8ebfd49dff261ad HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=152&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=180&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=152&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=180&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=159&y=79&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/049c38b23c3e4c78bd6dcf1e57982d34/read?x=173&y=93&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=152&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=180&y=72&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=152&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=180&y=100&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=159&y=79&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:00] "GET /api/captures/9822de1575b54ac38ec6069db1bf2b2b/read?x=173&y=93&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:13] "GET /api/workspaces/4a9ca86391e54b78bebd02166dc17a6f/results HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 06:59:13] "GET /api/workspaces/4a9ca86391e54b78bebd02166dc17a6f/timeline HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 07:00:02] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 07:00:02] "GET /api/results/853ce05d0f074291b8ebfd49dff261ad HTTP/1.1" 200 -

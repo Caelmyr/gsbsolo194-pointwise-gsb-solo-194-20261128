@@ -1,0 +1,142 @@
+{
+  "checks": [
+    {
+      "check": "original spot A colour",
+      "ok": true,
+      "detail": "(152,72) reads (48, 46, 44), expected (48, 46, 44)"
+    },
+    {
+      "check": "original spot B colour",
+      "ok": true,
+      "detail": "(180,72) reads (48, 46, 44), expected (48, 46, 44)"
+    },
+    {
+      "check": "original spot C colour",
+      "ok": true,
+      "detail": "(152,100) reads (48, 46, 44), expected (48, 46, 44)"
+    },
+    {
+      "check": "original spot D colour",
+      "ok": true,
+      "detail": "(180,100) reads (48, 46, 44), expected (48, 46, 44)"
+    },
+    {
+      "check": "press cell left (159,79)",
+      "ok": true,
+      "detail": "reads (216, 35, 42) - red mark present"
+    },
+    {
+      "check": "press cell right (173,93)",
+      "ok": true,
+      "detail": "reads (207, 203, 193) - no red mark"
+    },
+    {
+      "check": "exactly one pressed cell",
+      "ok": true,
+      "detail": "actual press = left"
+    },
+    {
+      "check": "leg A force receipt",
+      "ok": true,
+      "detail": "(152,72) grey=100 -> 6 ke"
+    },
+    {
+      "check": "leg B force receipt",
+      "ok": true,
+      "detail": "(180,72) grey=70 -> 3 ke"
+    },
+    {
+      "check": "leg C force receipt",
+      "ok": true,
+      "detail": "(152,100) grey=70 -> 3 ke"
+    },
+    {
+      "check": "site D unmounted",
+      "ok": true,
+      "detail": "(180,100) retains original spot colour (48, 46, 44)"
+    },
+    {
+      "check": "three installed legs",
+      "ok": true,
+      "detail": "installed = ['A', 'B', 'C']"
+    },
+    {
+      "check": "total force balance",
+      "ok": true,
+      "detail": "sum(measured)=12 ke vs press 12 ke"
+    },
+    {
+      "check": "x-axis moment balance",
+      "ok": true,
+      "detail": "residual Mx=0.000000 px.ke about press (159,79)"
+    },
+    {
+      "check": "y-axis moment balance",
+      "ok": true,
+      "detail": "residual My=0.000000 px.ke about press (159,79)"
+    },
+    {
+      "check": "joint release rule (all three together)",
+      "ok": true,
+      "detail": "total force AND both moment residuals must be legal"
+    }
+  ],
+  "leg_measurements": {
+    "A": {
+      "centre": [
+        152,
+        72
+      ],
+      "grey": 100,
+      "measured_ke": 6
+    },
+    "B": {
+      "centre": [
+        180,
+        72
+      ],
+      "grey": 70,
+      "measured_ke": 3
+    },
+    "C": {
+      "centre": [
+        152,
+        100
+      ],
+      "grey": 70,
+      "measured_ke": 3
+    }
+  },
+  "press_evidence": {
+    "left": {
+      "centre": [
+        159,
+        79
+      ],
+      "rgb": [
+        216,
+        35,
+        42
+      ],
+      "red_mark": true
+    },
+    "right": {
+      "centre": [
+        173,
+        93
+      ],
+      "rgb": [
+        207,
+        203,
+        193
+      ],
+      "red_mark": false
+    }
+  },
+  "decision": "ACCEPT - sign off left press only",
+  "original_order_confirmed": true,
+  "signed_press": "left",
+  "planned_only": [
+    "right"
+  ]
+}
